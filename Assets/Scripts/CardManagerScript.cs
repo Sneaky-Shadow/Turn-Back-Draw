@@ -24,6 +24,7 @@ public class CardManagerScript : MonoBehaviour
     public Transform pileDisplayPosition;
     public Transform handPosition;
     public Transform battlefieldPosition; // Empty GameObject where played cards land
+    public GameObject enemyGravePile;
 
     [Header("Layout Settings")]
     public float maxDisplayWidth = 10f;
@@ -49,6 +50,29 @@ public class CardManagerScript : MonoBehaviour
 
     private bool isAwaitingPrompt = false;
 
+
+    private bool isSelectingDamageTarget = false;
+    private int pendingDamageAmount = 0;
+    private GameObject pendingSpellCard = null;
+
+    // Called by Deadly Blow when played
+    public void BeginTargetSelection(int damageAmount, GameObject spellCard = null)
+    {
+        if (enemyFieldCards.Count == 0)
+        {
+            Debug.Log("No enemy cards on the field to target!");
+            if (spellCard != null)
+            {
+                SendPlayerCardToGrave(spellCard);
+            }
+            return;
+        }
+
+        isSelectingDamageTarget = true;
+        pendingDamageAmount = damageAmount;
+        pendingSpellCard = spellCard;
+        Debug.Log("Select an enemy card on the field to deal " + damageAmount + " damage!");
+    }
 
     void Start()
     {
@@ -189,7 +213,42 @@ public class CardManagerScript : MonoBehaviour
 
     private void HandlePlayPhaseClick(Collider2D[] hits)
     {
-        // Click a card in your hand to play it onto the battlefield
+        // 1. If waiting for a target for Deadly Blow, check enemyFieldCards
+        if (isSelectingDamageTarget)
+        {
+            foreach (Collider2D hit in hits)
+            {
+                GameObject targetCard = FindMatchingCardInList(hit.gameObject, enemyFieldCards);
+                if (targetCard != null)
+                {
+                    CardEffect stats = targetCard.GetComponent<CardEffect>();
+                    if (stats != null)
+                    {
+                        stats.TakeDamage(pendingDamageAmount);
+                    }
+                    else
+                    {
+                        Debug.LogWarning(targetCard.name + " has no CardStats component attached!");
+                    }
+
+                    // Move Deadly Blow to the player's graveyard now that the spell resolved
+                    if (pendingSpellCard != null)
+                    {
+                        SendPlayerCardToGrave(pendingSpellCard);
+                        pendingSpellCard = null;
+                    }
+
+                    isSelectingDamageTarget = false;
+                    pendingDamageAmount = 0;
+                    return;
+                }
+            }
+
+            Debug.Log("Click an enemy card on the field to deal damage.");
+            return;
+        }
+
+        // 2. Normal play phase: click a card in your hand to play it
         foreach (Collider2D hit in hits)
         {
             GameObject matchedHandCard = FindMatchingCardInList(hit.gameObject, handCards);
@@ -200,6 +259,40 @@ public class CardManagerScript : MonoBehaviour
             }
         }
     }
+
+    // Moves a defeated enemy card from enemyFieldCards back to enemyGraveCards
+    public void SendEnemyCardToGrave(GameObject enemyCard)
+    {
+        if (enemyCard == null) return;
+
+        if (enemyFieldCards.Contains(enemyCard))
+        {
+            enemyFieldCards.Remove(enemyCard);
+        }
+
+        if (!enemyGraveCards.Contains(enemyCard))
+        {
+            enemyGraveCards.Add(enemyCard);
+        }
+
+        // Keep the card visible and stack it onto the Enemy Graveyard position
+        enemyCard.SetActive(true);
+        if (enemyGravePile != null)
+        {
+            Vector3 gravePos = enemyGravePile.transform.position;
+            enemyCard.transform.position = new Vector3(
+                gravePos.x,
+                gravePos.y,
+                gravePos.z - (enemyGraveCards.Count * 0.05f)
+            );
+        }
+        else
+        {
+            Debug.LogWarning("Enemy Grave Pile is not assigned in CardManagerScript!");
+        }
+    }
+
+
 
     public void PickFieldCard(GameObject fieldCard)
     {
@@ -483,4 +576,27 @@ public class CardManagerScript : MonoBehaviour
             Debug.Log("Returned " + enemy.name + " to the enemy battlefield!");
         }
     }
- }
+    public void SendPlayerCardToGrave(GameObject playerCard)
+    {
+        if (playerCard == null) return;
+
+        if (fieldCards.Contains(playerCard))
+        {
+            fieldCards.Remove(playerCard);
+        }
+
+        if (handCards.Contains(playerCard))
+        {
+            handCards.Remove(playerCard);
+            RefreshHandLayout();
+        }
+
+        if (!graveCards.Contains(playerCard))
+        {
+            graveCards.Add(playerCard);
+        }
+
+        StackGraveCards();
+        Debug.Log("Sent " + playerCard.name + " to the player graveyard!");
+    }
+}

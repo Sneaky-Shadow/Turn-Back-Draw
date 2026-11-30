@@ -3,11 +3,13 @@ using UnityEngine;
 public class CardEffect : MonoBehaviour
 {
     public string cardName = "Invigorate";
-    private int cardHealth = 0;
-    private int cardAttack = 0;
+    private int cardHealth = 2;
+    private int cardAttack = 2;
+    public bool isSpell;
 
     public virtual void ActivateEffect()
     {
+        CardManagerScript manager = FindFirstObjectByType<CardManagerScript>();
         if (cardName.Equals("Amplify"))
         {
 
@@ -21,8 +23,12 @@ public class CardEffect : MonoBehaviour
             cardAttack = 0;
         }else if (cardName.Equals("Deadly Blow"))
         {
-
-        }else if (cardName.Equals("Evangelize"))
+            if (manager != null)
+            {
+                manager.BeginTargetSelection(3, gameObject);
+            }
+        }
+        else if (cardName.Equals("Evangelize"))
         {
 
         }else if (cardName.Equals("Ferocious Titan"))
@@ -46,11 +52,45 @@ public class CardEffect : MonoBehaviour
         }else if (cardName.Equals("Killing Blow"))
         {
 
+        }else if (cardName.Equals("Enemy"))
+        {
+            cardHealth = 2;
+            cardAttack = 2;
+        }
+        else
+        {
+            if (isSpell && manager != null)
+            {
+                manager.SendPlayerCardToGrave(gameObject);
+            }
         }
     }
 
-    public void OnPickup(CardManagerScript manager)
+    public void TakeDamage(int amount)
     {
+        cardHealth -= amount;
+        Debug.Log(gameObject.name + " took " + amount + " damage! Remaining HP: " + cardHealth);
+
+        if (cardHealth <= 0 )
+        {
+            DefeatCard();
+        }
+    }
+
+    private void DefeatCard()
+    {
+        CardManagerScript manager = FindFirstObjectByType<CardManagerScript>();
+        Debug.Log(gameObject.name + " was defeated!");
+        // Notify CardManagerScript if you want it moved to enemyGraveCards
+        if (manager != null)
+        {
+            manager.SendEnemyCardToGrave(gameObject);
+        }
+    }
+
+public void OnPickup(CardManagerScript manager)
+    {
+
         if (cardName.Equals("Deadly Blow") || cardName.Equals("Killing Blow"))
         {
             if (manager != null)

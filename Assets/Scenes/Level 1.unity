@@ -871,6 +871,7 @@ MonoBehaviour:
   pileDisplayPosition: {fileID: 2048462878}
   handPosition: {fileID: 1115096872}
   battlefieldPosition: {fileID: 2048462878}
+  enemyGravePile: {fileID: 1206032656}
   maxDisplayWidth: 18
   idealDisplaySpacing: 5
   handSpacing: 4
@@ -1241,7 +1242,7 @@ Transform:
   m_GameObject: {fileID: 1115096870}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -6.3, y: -8.5, z: 0}
+  m_LocalPosition: {x: -6.3, y: -7.37, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1319,7 +1320,7 @@ Transform:
   m_GameObject: {fileID: 1206032656}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3.32, y: 2.17, z: 0}
+  m_LocalPosition: {x: 4.28, y: 3.64, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
