@@ -597,7 +597,7 @@ MonoBehaviour:
   pileDisplayPosition: {fileID: 2048462878}
   handPosition: {fileID: 1115096872}
   maxDisplayWidth: 18
-  idealDisplaySpacing: 4
+  idealDisplaySpacing: 5
   handSpacing: 4
 --- !u!4 &866342298
 Transform:

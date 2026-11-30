@@ -40,14 +40,12 @@ public class CardManagerScript : MonoBehaviour
         Vector2 worldPoint = Camera.main.ScreenToWorldPoint(mouseScreenPos);
         Collider2D[] hits = Physics2D.OverlapPointAll(worldPoint);
 
-        foreach (Collider2D hit in hits)
+        // If the pile is currently open, either pick a clicked card or close the pile
+        if (isPileOpen)
         {
-            GameObject hitObj = hit.gameObject;
-
-            // 1. If the pile is spread open, check if a specific card was clicked
-            if (isPileOpen)
+            foreach (Collider2D hit in hits)
             {
-                GameObject matchedCard = FindMatchingCardInList(hitObj, graveCards);
+                GameObject matchedCard = FindMatchingCardInList(hit.gameObject, graveCards);
                 if (matchedCard != null)
                 {
                     PickCardFromPile(matchedCard);
@@ -55,14 +53,23 @@ public class CardManagerScript : MonoBehaviour
                 }
             }
 
-            // 2. Check if the Player Grave pile (or top stacked card) was clicked
-            if (IsObjectOrChildOf(hitObj, playerGravePile) || (!isPileOpen && FindMatchingCardInList(hitObj, graveCards) != null))
+            // Clicked outside the displayed cards (empty space, board, or grave pile) -> close the spread
+            StackGraveCards();
+            return;
+        }
+
+        // If the pile is closed, open it when clicking the Player Grave pile or top stacked card
+        foreach (Collider2D hit in hits)
+        {
+            GameObject hitObj = hit.gameObject;
+            if (IsObjectOrChildOf(hitObj, playerGravePile) || FindMatchingCardInList(hitObj, graveCards) != null)
             {
-                TogglePileDisplay();
+                ShowGraveCards();
                 return;
             }
         }
     }
+
 
     public void TogglePileDisplay()
     {
