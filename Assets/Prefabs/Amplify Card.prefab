@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 2664255667308600512}
   - component: {fileID: 3840391495850580467}
   - component: {fileID: 800410746014226610}
+  - component: {fileID: 7585845169653155282}
   m_Layer: 0
   m_Name: Amplify Card
   m_TagString: Untagged
@@ -138,3 +139,16 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1.6, y: 2.65}
   m_EdgeRadius: 0
+--- !u!114 &7585845169653155282
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8851228577056297045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45670bc492a00a34bae0897adb179667, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CardEffect
+  cardName: Amplify

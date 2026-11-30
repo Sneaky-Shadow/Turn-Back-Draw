@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8444887928102534195}
   - component: {fileID: 8373005449246039761}
   - component: {fileID: 4850772215108868007}
+  - component: {fileID: 1442552854986419838}
   m_Layer: 0
   m_Name: Boris Card
   m_TagString: Untagged
@@ -138,3 +139,16 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1.6, y: 2.65}
   m_EdgeRadius: 0
+--- !u!114 &1442552854986419838
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4117962499070550661}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45670bc492a00a34bae0897adb179667, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CardEffect
+  cardName: Boris

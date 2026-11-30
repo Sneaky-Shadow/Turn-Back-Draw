@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 6826267383375362660}
   - component: {fileID: 6759453591940448756}
   - component: {fileID: 2373560597487061453}
+  - component: {fileID: 7636291480972577984}
   m_Layer: 0
   m_Name: Invigorate Card
   m_TagString: Untagged
@@ -138,3 +139,16 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 2.1, y: 3.15}
   m_EdgeRadius: 0
+--- !u!114 &7636291480972577984
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8238780047448703119}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45670bc492a00a34bae0897adb179667, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CardEffect
+  cardName: Invigorate

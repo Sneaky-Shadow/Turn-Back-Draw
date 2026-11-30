@@ -1,34 +1,121 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using CardList = System.Collections.Generic.List<UnityEngine.GameObject>;
+
 
 public class CardManagerScript : MonoBehaviour
 {
-    [Header("Pile & Hand Setup")]
+    public enum TurnPhase
+    {
+        PickupPhase,
+        PlayPhase
+    }
+
+    [Header("Current Phase")]
+    public TurnPhase currentPhase = TurnPhase.PickupPhase;
+    public bool autoEnterPlayPhaseAfterGravePick = true; // Set false if using an "End Pickup" button
+
+    [Header("Board & Pile Setup")]
+    public List<GameObject> fieldCards = new List<GameObject>();
     public GameObject playerGravePile;
     public List<GameObject> graveCards = new List<GameObject>();
-    public Transform pileDisplayPosition; // Optional: leave empty to center on screen
+    public Transform pileDisplayPosition;
     public Transform handPosition;
+    public Transform battlefieldPosition; // Empty GameObject where played cards land
 
     [Header("Layout Settings")]
-    public float maxDisplayWidth = 10f; // Keeps spread cards inside the camera view
+    public float maxDisplayWidth = 10f;
     public float idealDisplaySpacing = 2.0f;
     public float handSpacing = 1.5f;
+    public float battlefieldSpacing = 2.0f;
+
+    [Header("Field Card Highlight")]
+    public Color highlightColor = new Color(1f, 0.92f, 0.4f, 1f);
+    public float pulseSpeed = 4f;
+    public float pulseScaleAmount = 0.06f;
 
     private List<GameObject> handCards = new List<GameObject>();
+    private Dictionary<GameObject, Vector3> originalScales = new Dictionary<GameObject, Vector3>();
     private bool isPileOpen = false;
+
+    [Header("Enemy Return Prompt")]
+    public GameObject returnEnemyPromptPanel;      // Drag your UI confirmation Panel here
+    public List<GameObject> enemyGraveCards = new List<GameObject>(); // Enemy cards eligible to return
+    public List<GameObject> enemyFieldCards = new List<GameObject>(); // Enemy cards currently on battlefield
+    public Transform enemyBattlefieldPosition;     // Empty GameObject where returned enemy card goes
+    public float enemyBattlefieldSpacing = 2.0f;
+
+    private bool isAwaitingPrompt = false;
+
 
     void Start()
     {
-        // Keep the pile visible and stacked neatly on the graveyard at the start
+        // Cache scales for all cards so highlights reset cleanly
+        CacheCardScales(fieldCards);
+        CacheCardScales(graveCards);
+
         StackGraveCards();
     }
 
     void Update()
     {
+        if (currentPhase == TurnPhase.PickupPhase)
+        {
+            HighlightFieldCards();
+        }
+
         if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
         {
             CheckForClick();
+        }
+    }
+
+    private void CacheCardScales(List<GameObject> cards)
+    {
+        foreach (GameObject card in cards)
+        {
+            if (card != null && !originalScales.ContainsKey(card))
+            {
+                originalScales[card] = card.transform.localScale;
+            }
+        }
+    }
+
+    private void HighlightFieldCards()
+    {
+        if (fieldCards.Count == 0) return;
+
+        float pulse = (Mathf.Sin(Time.time * pulseSpeed) + 1f) * 0.5f;
+
+        foreach (GameObject card in fieldCards)
+        {
+            if (card == null) continue;
+
+            if (originalScales.TryGetValue(card, out Vector3 baseScale))
+            {
+                card.transform.localScale = baseScale * (1f + pulse * pulseScaleAmount);
+            }
+
+            foreach (SpriteRenderer sr in card.GetComponentsInChildren<SpriteRenderer>())
+            {
+                sr.color = Color.Lerp(Color.white, highlightColor, pulse);
+            }
+        }
+    }
+
+    private void ClearHighlight(GameObject card)
+    {
+        if (card == null) return;
+
+        if (originalScales.TryGetValue(card, out Vector3 baseScale))
+        {
+            card.transform.localScale = baseScale;
+        }
+
+        foreach (SpriteRenderer sr in card.GetComponentsInChildren<SpriteRenderer>())
+        {
+            sr.color = Color.white;
         }
     }
 
@@ -40,7 +127,19 @@ public class CardManagerScript : MonoBehaviour
         Vector2 worldPoint = Camera.main.ScreenToWorldPoint(mouseScreenPos);
         Collider2D[] hits = Physics2D.OverlapPointAll(worldPoint);
 
-        // If the pile is currently open, either pick a clicked card or close the pile
+        if (currentPhase == TurnPhase.PickupPhase)
+        {
+            HandlePickupPhaseClick(hits);
+        }
+        else if (currentPhase == TurnPhase.PlayPhase)
+        {
+            HandlePlayPhaseClick(hits);
+        }
+    }
+
+    private void HandlePickupPhaseClick(Collider2D[] hits)
+    {
+        // 1. Grave spread is open -> pick a card or close the spread
         if (isPileOpen)
         {
             foreach (Collider2D hit in hits)
@@ -53,37 +152,149 @@ public class CardManagerScript : MonoBehaviour
                 }
             }
 
-            // Clicked outside the displayed cards (empty space, board, or grave pile) -> close the spread
             StackGraveCards();
             return;
         }
 
-        // If the pile is closed, open it when clicking the Player Grave pile or top stacked card
+        // 2. Pick up required field cards first
+        foreach (Collider2D hit in hits)
+        {
+            GameObject matchedFieldCard = FindMatchingCardInList(hit.gameObject, fieldCards);
+            if (matchedFieldCard != null)
+            {
+                PickFieldCard(matchedFieldCard);
+                return;
+            }
+        }
+
+        // 3. Click graveyard after field cards are cleared
         foreach (Collider2D hit in hits)
         {
             GameObject hitObj = hit.gameObject;
             if (IsObjectOrChildOf(hitObj, playerGravePile) || FindMatchingCardInList(hitObj, graveCards) != null)
             {
+                if (fieldCards.Count > 0)
+                {
+                    Debug.Log("Pick up the card on your field before accessing your graveyard!");
+                    return;
+                }
+
                 ShowGraveCards();
                 return;
             }
         }
     }
 
-
-    public void TogglePileDisplay()
+    private void HandlePlayPhaseClick(Collider2D[] hits)
     {
-        if (isPileOpen)
+        // Click a card in your hand to play it onto the battlefield
+        foreach (Collider2D hit in hits)
         {
-            StackGraveCards();
-        }
-        else
-        {
-            ShowGraveCards();
+            GameObject matchedHandCard = FindMatchingCardInList(hit.gameObject, handCards);
+            if (matchedHandCard != null)
+            {
+                PlayCardToBattlefield(matchedHandCard);
+                return;
+            }
         }
     }
 
-    // Stacks cards neatly on top of the Player Grave so the pile stays visible
+    public void PickFieldCard(GameObject fieldCard)
+    {
+        if (!fieldCards.Contains(fieldCard)) return;
+
+        fieldCards.Remove(fieldCard);
+        ClearHighlight(fieldCard);
+        AddCardToHand(fieldCard);
+        Debug.Log("Picked up " + fieldCard.name + " from the field!");
+
+        // If the graveyard is empty, automatically move to Play Phase
+        if (fieldCards.Count == 0 && graveCards.Count == 0)
+        {
+            EnterPlayPhase();
+        }
+    }
+
+    public void PickCardFromPile(GameObject chosenCard)
+    {
+        if (!graveCards.Contains(chosenCard)) return;
+
+        graveCards.Remove(chosenCard);
+        StackGraveCards();
+        AddCardToHand(chosenCard);
+        Debug.Log("Moved " + chosenCard.name + " from grave to hand!");
+
+        if (autoEnterPlayPhaseAfterGravePick && fieldCards.Count == 0)
+        {
+            EnterPlayPhase();
+        }
+    }
+
+    // Call this manually via a UI "Done Picking" button or automatically after drawing
+    public void EnterPlayPhase()
+    {
+        isPileOpen = false;
+        StackGraveCards();
+        currentPhase = TurnPhase.PlayPhase;
+        Debug.Log("Entered Play Phase! Click a card in your hand to play it to the battlefield.");
+    }
+
+    public void PlayCardToBattlefield(GameObject cardToPlay)
+    {
+        if (!handCards.Contains(cardToPlay)) return;
+
+        handCards.Remove(cardToPlay);
+        fieldCards.Add(cardToPlay);
+
+        // Position card on the battlefield
+        if (battlefieldPosition != null)
+        {
+            cardToPlay.transform.position = new Vector3(
+                battlefieldPosition.position.x + (fieldCards.Count - 1) * battlefieldSpacing,
+                battlefieldPosition.position.y,
+                -1f - (fieldCards.Count * 0.05f)
+            );
+        }
+
+        // Re-center/re-space remaining cards in hand
+        RefreshHandLayout();
+
+        // Trigger the card's effect
+        CardEffect effect = cardToPlay.GetComponent<CardEffect>();
+        if (effect != null)
+        {
+            effect.ActivateEffect();
+        }
+        else
+        {
+            Debug.Log("Played " + cardToPlay.name + " to the battlefield (no CardEffect component attached).");
+        }
+    }
+
+    private void AddCardToHand(GameObject card)
+    {
+        handCards.Add(card);
+        card.SetActive(true);
+        RefreshHandLayout();
+    }
+
+    private void RefreshHandLayout()
+    {
+        if (handPosition == null) return;
+
+        for (int i = 0; i < handCards.Count; i++)
+        {
+            GameObject card = handCards[i];
+            if (card == null) continue;
+
+            card.transform.position = new Vector3(
+                handPosition.position.x + i * handSpacing,
+                handPosition.position.y,
+                -2f - (i * 0.05f)
+            );
+        }
+    }
+
     public void StackGraveCards()
     {
         isPileOpen = false;
@@ -95,12 +306,10 @@ public class CardManagerScript : MonoBehaviour
             if (card == null) continue;
 
             card.SetActive(true);
-            // Slight Z offset so the top card renders cleanly on top of the pile
             card.transform.position = new Vector3(stackPos.x, stackPos.y, stackPos.z - (i + 1) * 0.05f);
         }
     }
 
-    // Centers the spread inside the camera view so cards never go off-screen
     public void ShowGraveCards()
     {
         if (graveCards.Count == 0)
@@ -111,12 +320,10 @@ public class CardManagerScript : MonoBehaviour
 
         isPileOpen = true;
 
-        // Use pileDisplayPosition if assigned, otherwise default to the center of the Main Camera
         Vector3 centerPos = pileDisplayPosition != null
             ? pileDisplayPosition.position
             : new Vector3(Camera.main.transform.position.x, Camera.main.transform.position.y, 0f);
 
-        // Automatically shrink spacing if there are many cards so they stay inside maxDisplayWidth
         float spacing = idealDisplaySpacing;
         if (graveCards.Count > 1)
         {
@@ -138,31 +345,6 @@ public class CardManagerScript : MonoBehaviour
             card.transform.position = new Vector3(startX + (i * spacing), centerPos.y, -2f - (i * 0.05f));
         }
     }
-
-    public void PickCardFromPile(GameObject chosenCard)
-    {
-        if (!graveCards.Contains(chosenCard)) return;
-
-        graveCards.Remove(chosenCard);
-        handCards.Add(chosenCard);
-
-        // Re-stack the remaining grave cards back onto the graveyard
-        StackGraveCards();
-
-        // Move the chosen card to the hand position
-        chosenCard.SetActive(true);
-        if (handPosition != null)
-        {
-            chosenCard.transform.position = new Vector3(
-                handPosition.position.x + (handCards.Count - 1) * handSpacing,
-                handPosition.position.y,
-                -2f - (handCards.Count * 0.05f)
-            );
-        }
-
-        Debug.Log("Moved " + chosenCard.name + " to hand!");
-    }
-
     private GameObject FindMatchingCardInList(GameObject hitObj, List<GameObject> list)
     {
         Transform current = hitObj.transform;
@@ -186,5 +368,26 @@ public class CardManagerScript : MonoBehaviour
             current = current.parent;
         }
         return false;
+    }
+
+    private void TriggerCardPickupEffect(GameObject card)
+    {
+        CardEffect effect = card.GetComponent<CardEffect>();
+        if (effect != null)
+        {
+            effect.OnPickup(this);
+        }
+    }
+
+
+    public void advancePhase()
+    {
+        if (currentPhase == TurnPhase.PickupPhase)
+        {
+            if (fieldCards.Count == 0)
+            {
+                EnterPlayPhase();
+            }
+        }
     }
 }

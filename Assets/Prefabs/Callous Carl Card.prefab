@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 5089991563170321222}
   - component: {fileID: 3194603443336884731}
   - component: {fileID: 793968764275825769}
+  - component: {fileID: 8473474361123765346}
   m_Layer: 0
   m_Name: Callous Carl Card
   m_TagString: Untagged
@@ -138,3 +139,16 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1.6, y: 2.65}
   m_EdgeRadius: 0
+--- !u!114 &8473474361123765346
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4573822250014602482}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45670bc492a00a34bae0897adb179667, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CardEffect
+  cardName: Callous Carl
