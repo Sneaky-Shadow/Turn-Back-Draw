@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -461,4 +462,25 @@ public class CardManagerScript : MonoBehaviour
             }
         }
     }
-}
+
+    internal void ReturnAllEnemies(CardEffect cardEffect)
+    {
+        foreach (GameObject enemy in enemyGraveCards)
+        {
+            enemyGraveCards.Remove(enemy);
+            enemyFieldCards.Add(enemy);
+
+            enemy.SetActive(true);
+            if (enemyBattlefieldPosition != null)
+            {
+                enemy.transform.position = new Vector3(
+                    enemyBattlefieldPosition.position.x + (enemyFieldCards.Count - 1) * enemyBattlefieldSpacing,
+                    enemyBattlefieldPosition.position.y,
+                    -1f - (enemyFieldCards.Count * 0.05f)
+                );
+            }
+
+            Debug.Log("Returned " + enemy.name + " to the enemy battlefield!");
+        }
+    }
+ }
