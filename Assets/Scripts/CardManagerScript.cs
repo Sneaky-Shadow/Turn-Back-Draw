@@ -121,6 +121,7 @@ public class CardManagerScript : MonoBehaviour
 
     private void CheckForClick()
     {
+        if (isAwaitingPrompt) return;
         if (Camera.main == null) return;
 
         Vector2 mouseScreenPos = Mouse.current.position.ReadValue();
@@ -213,6 +214,7 @@ public class CardManagerScript : MonoBehaviour
         {
             EnterPlayPhase();
         }
+        TriggerCardPickupEffect(fieldCard);
     }
 
     public void PickCardFromPile(GameObject chosenCard)
@@ -223,7 +225,7 @@ public class CardManagerScript : MonoBehaviour
         StackGraveCards();
         AddCardToHand(chosenCard);
         Debug.Log("Moved " + chosenCard.name + " from grave to hand!");
-
+        TriggerCardPickupEffect(chosenCard);
         if (autoEnterPlayPhaseAfterGravePick && fieldCards.Count == 0)
         {
             EnterPlayPhase();
@@ -378,6 +380,75 @@ public class CardManagerScript : MonoBehaviour
             effect.OnPickup(this);
         }
     }
+
+    // Called by CardEffect.OnPickup when "Deadly Blow" or "Killing Blow" is picked up
+    public void PromptReturnEnemyCard(CardEffect sourceCard)
+    {
+        if (enemyGraveCards.Count == 0)
+        {
+            Debug.Log("No enemy cards available to return to the battlefield.");
+            return;
+        }
+
+        isAwaitingPrompt = true;
+        if (returnEnemyPromptPanel != null)
+        {
+            returnEnemyPromptPanel.SetActive(true);
+        }
+        else
+        {
+            Debug.LogWarning("ReturnEnemyPromptPanel is not assigned in Inspector!");
+        }
+    }
+
+    // Hook this up to your UI "Yes" Button's OnClick()
+    public void ConfirmReturnEnemyCard()
+    {
+        if (enemyGraveCards.Count > 0)
+        {
+            // Grab the top/first enemy card (or swap in a specific selection later)
+            GameObject enemyCard = enemyGraveCards[enemyGraveCards.Count - 1];
+            enemyGraveCards.Remove(enemyCard);
+            enemyFieldCards.Add(enemyCard);
+
+            enemyCard.SetActive(true);
+            if (enemyBattlefieldPosition != null)
+            {
+                enemyCard.transform.position = new Vector3(
+                    enemyBattlefieldPosition.position.x + (enemyFieldCards.Count - 1) * enemyBattlefieldSpacing,
+                    enemyBattlefieldPosition.position.y,
+                    -1f - (enemyFieldCards.Count * 0.05f)
+                );
+            }
+
+            Debug.Log("Returned " + enemyCard.name + " to the enemy battlefield!");
+        }
+
+        CloseEnemyReturnPrompt();
+    }
+
+    // Hook this up to your UI "No" Button's OnClick()
+    public void DeclineReturnEnemyCard()
+    {
+        Debug.Log("Player chose not to return an enemy card.");
+        CloseEnemyReturnPrompt();
+    }
+
+    private void CloseEnemyReturnPrompt()
+    {
+        isAwaitingPrompt = false;
+        if (returnEnemyPromptPanel != null)
+        {
+            returnEnemyPromptPanel.SetActive(false);
+        }
+
+        // If pickup requirements are complete, proceed to Play Phase
+        if (autoEnterPlayPhaseAfterGravePick && fieldCards.Count == 0)
+        {
+            EnterPlayPhase();
+        }
+    }
+
 
 
     public void advancePhase()
