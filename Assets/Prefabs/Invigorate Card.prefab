@@ -152,3 +152,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CardEffect
   cardName: Invigorate
+  isSpell: 1
+  attackPower: 0
+  maxHealth: 0
+  currentHealth: 0
+  attackText: {fileID: 0}
+  healthText: {fileID: 0}
+  returnedEnemyOnPickup: 0
+  hasAttackedThisTurn: 0
