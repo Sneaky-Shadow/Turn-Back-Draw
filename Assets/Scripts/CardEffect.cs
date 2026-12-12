@@ -5,14 +5,16 @@ public class CardEffect : MonoBehaviour
 {
     [Header("Card Identity & Type")]
     public string cardName = "Invigorate";
-    public bool isSpell = true; // Check for spells; uncheck for creatures
+    public bool isSpell = true;
 
     [Header("Creature Stats")]
+    public int resourceCost = 1;
     public int attackPower = 2;
     public int maxHealth = 5;
     public int currentHealth = 5;
 
     [Header("Card UI")]
+    public TMP_Text costText;
     public TMP_Text attackText;
     public TMP_Text healthText;
 
@@ -21,6 +23,12 @@ public class CardEffect : MonoBehaviour
 
     [HideInInspector]
     public bool hasAttackedThisTurn = false;
+
+    [HideInInspector]
+    public bool hasBlockedThisTurn = false;
+
+    [HideInInspector]
+    public bool hasInvigorate = false;
 
     void Awake()
     {
@@ -78,9 +86,14 @@ public class CardEffect : MonoBehaviour
 
     public void UpdateStatsUI()
     {
+        if (costText != null)
+        {
+            costText.gameObject.SetActive(true);
+            costText.text = resourceCost.ToString();
+        }
+
         if (isSpell)
         {
-            // Hide attack/health numbers on spell cards
             if (attackText != null) attackText.gameObject.SetActive(false);
             if (healthText != null) healthText.gameObject.SetActive(false);
             return;
@@ -101,12 +114,29 @@ public class CardEffect : MonoBehaviour
 
     public virtual void ActivateEffect(CardManagerScript manager)
     {
-        if (cardName.Equals("Deadly Blow"))
+        if (cardName.Equals("Amplify"))
         {
-            if (manager != null)
-            {
-                manager.BeginTargetSelection(3, gameObject, returnedEnemyOnPickup);
-            }
+            if (manager != null) manager.BeginAmplifySelection(gameObject);
+        }
+        else if (cardName.Equals("Deadly Blow"))
+        {
+            if (manager != null) manager.BeginTargetSelection(3, gameObject, returnedEnemyOnPickup);
+        }
+        else if (cardName.Equals("Evangelize"))
+        {
+            if (manager != null) manager.BeginEvangelize(gameObject);
+        }
+        else if (cardName.Equals("Heavy Storm"))
+        {
+            if (manager != null) manager.TriggerHeavyStorm(3, gameObject);
+        }
+        else if (cardName.Equals("Invigorate"))
+        {
+            if (manager != null) manager.BeginBuffSelection(gameObject);
+        }
+        else if (cardName.Equals("Killing Blow"))
+        {
+            if (manager != null) manager.BeginKillingBlow(gameObject);
         }
         else if (isSpell && manager != null)
         {
@@ -120,17 +150,29 @@ public class CardEffect : MonoBehaviour
 
         if (cardName.Equals("Deadly Blow") || cardName.Equals("Killing Blow"))
         {
-            if (manager != null)
-            {
-                manager.PromptReturnEnemyCard(this);
-            }
+            if (manager != null) manager.PromptReturnEnemyCard(this);
+        }
+        else if (cardName.Equals("Heavy Storm"))
+        {
+            if (manager != null) manager.RecurAllEnemyCardsOnPickup();
         }
     }
 
-    public void TakeDamage(int amount)
+
+    // Pass isCombatDamage = false for spells/abilities (Deadly Blow, Heavy Storm, Killing Blow)
+    public void TakeDamage(int amount, bool isCombatDamage = false)
     {
+        if (amount <= 0) return;
+
         currentHealth -= amount;
         if (currentHealth < 0) currentHealth = 0;
+
+        // Callous Carl passive: If dealt NonCombatDamage, gains power equal to the damage taken
+        if (!isCombatDamage && cardName.Equals("Callous Carl") && currentHealth > 0)
+        {
+            AddAttack(amount);
+            Debug.Log("Callous Carl took " + amount + " non-combat damage and gained +" + amount + " power! (Now " + attackPower + ")");
+        }
 
         UpdateStatsUI();
         Debug.Log(cardName + " took " + amount + " damage! Remaining HP: " + currentHealth);
@@ -139,6 +181,12 @@ public class CardEffect : MonoBehaviour
         {
             DefeatCard();
         }
+    }
+
+    public void AddAttack(int amount)
+    {
+        attackPower += amount;
+        UpdateStatsUI();
     }
 
     public void ResetHealth()
@@ -150,6 +198,7 @@ public class CardEffect : MonoBehaviour
     public void ResetTurnState()
     {
         hasAttackedThisTurn = false;
+        hasBlockedThisTurn = false;
     }
 
     private void DefeatCard()

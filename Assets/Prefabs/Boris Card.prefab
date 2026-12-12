@@ -34,7 +34,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0.363, y: -1.05}
+  m_AnchoredPosition: {x: 0.603, y: -1.057}
   m_SizeDelta: {x: 0.1471, y: 0.21}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!23 &5475227962233999839
@@ -172,7 +172,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0.18059394, y: 0, z: -0.004659027, w: -0.024153857}
+  m_margin: {x: -0.06698771, y: 0, z: -0.004659027, w: -0.024153857}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   _SortingLayer: 0
@@ -335,14 +335,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CardEffect
   cardName: Boris
-  isSpell: 1
+  isSpell: 0
+  resourceCost: 1
   attackPower: 2
   maxHealth: 2
   currentHealth: 2
+  costText: {fileID: 0}
   attackText: {fileID: 5906624542058484489}
   healthText: {fileID: 8320283001397819776}
   returnedEnemyOnPickup: 0
   hasAttackedThisTurn: 0
+  hasBlockedThisTurn: 0
+  hasInvigorate: 0
 --- !u!1 &8408823102791753894
 GameObject:
   m_ObjectHideFlags: 0
@@ -377,8 +381,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0.363, y: -1.05}
-  m_SizeDelta: {x: 0.1471, y: 0.21}
+  m_AnchoredPosition: {x: 0.244, y: -1.0462}
+  m_SizeDelta: {x: 0.3086, y: 0.1894}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!23 &49313851963750156
 MeshRenderer:
@@ -483,7 +487,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 1
+  m_HorizontalAlignment: 4
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -515,7 +519,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -0.004659027, w: -0.024153857}
+  m_margin: {x: -0.003076814, y: 0, z: 0.004074715, w: -0.024153857}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   _SortingLayer: 0

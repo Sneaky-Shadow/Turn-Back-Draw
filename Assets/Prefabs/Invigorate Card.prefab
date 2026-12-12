@@ -156,7 +156,10 @@ MonoBehaviour:
   attackPower: 0
   maxHealth: 0
   currentHealth: 0
+  resourceCost: 4
   attackText: {fileID: 0}
   healthText: {fileID: 0}
   returnedEnemyOnPickup: 0
   hasAttackedThisTurn: 0
+  hasBlockedThisTurn: 0
+  hasInvigorate: 0

@@ -516,11 +516,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CardEffect
   cardName: EnemyCreature
-  isSpell: 1
+  isSpell: 0
   attackPower: 3
   maxHealth: 3
   currentHealth: 3
+  resourceCost: 0
   attackText: {fileID: 9146403797327435319}
   healthText: {fileID: 2185978684621445194}
   returnedEnemyOnPickup: 0
   hasAttackedThisTurn: 0
+  hasBlockedThisTurn: 0
+  hasInvigorate: 0

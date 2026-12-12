@@ -34,7 +34,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0.407, y: -1.08}
+  m_AnchoredPosition: {x: 0.142, y: -1.066}
   m_SizeDelta: {x: 0.3842, y: 0.21}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!23 &5204332633621391988
@@ -140,7 +140,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 1
+  m_HorizontalAlignment: 4
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -335,14 +335,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CardEffect
   cardName: Callous Carl
-  isSpell: 1
+  isSpell: 0
+  resourceCost: 3
   attackPower: 0
   maxHealth: 5
   currentHealth: 5
+  costText: {fileID: 0}
   attackText: {fileID: 8744990449050921129}
   healthText: {fileID: 1481357201717685792}
   returnedEnemyOnPickup: 0
   hasAttackedThisTurn: 0
+  hasBlockedThisTurn: 0
+  hasInvigorate: 0
 --- !u!1 &8892121646578386644
 GameObject:
   m_ObjectHideFlags: 0

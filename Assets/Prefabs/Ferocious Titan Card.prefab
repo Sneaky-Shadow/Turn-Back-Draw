@@ -335,14 +335,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CardEffect
   cardName: Ferocious Titan
-  isSpell: 1
+  isSpell: 0
   attackPower: 12
   maxHealth: 12
   currentHealth: 12
+  resourceCost: 7
   attackText: {fileID: 8943834906860396255}
   healthText: {fileID: 6371422128970175822}
   returnedEnemyOnPickup: 0
   hasAttackedThisTurn: 0
+  hasBlockedThisTurn: 0
+  hasInvigorate: 0
 --- !u!1 &3923226399998709564
 GameObject:
   m_ObjectHideFlags: 0
