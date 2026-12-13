@@ -1,4 +1,3 @@
-using Mono.Cecil.Cil;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
@@ -120,6 +119,14 @@ public class CardManagerScript : MonoBehaviour
     // Stores the attacker while waiting for the player to decide whether to recur a blocker
     private GameObject pendingCombatAttacker = null;
     private GameObject pendingCombatBlockerCandidate = null;
+
+    [Header("Sound Effects")]
+    public AudioSource sfxSource;     // Drag an AudioSource component here
+    public AudioClip playCardClip;    // Sound effect when a card is played to the battlefield
+    public AudioClip attackClip;      // Sound effect when a creature attacks
+    public AudioClip advancePhaseClip; // Sound effect when moving from Pickup Phase to Play Phase
+    public AudioClip victoryClip;      // Sound effect when the player wins at the end of Play Phase
+    public AudioClip failClip;
 
 
     void Start()
@@ -740,6 +747,12 @@ public class CardManagerScript : MonoBehaviour
         currentResources -= cost;
         UpdateResourceUI();
 
+        if (sfxSource != null && playCardClip != null)
+        {
+            sfxSource.PlayOneShot(playCardClip);
+        }
+
+
         Debug.Log("Played " + cardToPlay.name + " for " + cost + " resources. Remaining: " + currentResources + "/" + maxResources);
 
         handCards.Remove(cardToPlay);
@@ -981,6 +994,11 @@ public class CardManagerScript : MonoBehaviour
                 return;
             }
 
+            if (sfxSource != null && advancePhaseClip != null)
+            {
+                sfxSource.PlayOneShot(advancePhaseClip);
+            }
+
             EnterPlayPhase();
         }
         else if (currentPhase == TurnPhase.PlayPhase)
@@ -991,6 +1009,11 @@ public class CardManagerScript : MonoBehaviour
             if (CheckWinCondition())
             {
                 Debug.Log("VICTORY! All win conditions met!");
+                if (sfxSource != null && victoryClip != null)
+                {
+                    sfxSource.PlayOneShot(victoryClip);
+                }
+
                 if (victoryPanel != null)
                 {
                     victoryPanel.SetActive(true);
@@ -999,6 +1022,11 @@ public class CardManagerScript : MonoBehaviour
             else
             {
                 Debug.Log("FAILED! Win conditions were not met by the end of the turn.");
+                if (sfxSource != null && failClip != null)
+                {
+                    sfxSource.PlayOneShot(failClip);
+                }
+
                 if (failPanel != null)
                 {
                     failPanel.SetActive(true);
@@ -1006,6 +1034,7 @@ public class CardManagerScript : MonoBehaviour
             }
         }
     }
+
 
     // Hook this up to a "Retry" / "Try Again" Button on your Fail Panel (or Victory Panel)
     public void RestartTurnScene()
@@ -1520,6 +1549,12 @@ public class CardManagerScript : MonoBehaviour
 
         int incomingAttack = attackerEffect.attackPower;
         attackerEffect.hasAttackedThisTurn = true;
+
+        if (sfxSource != null && attackClip != null)
+        {
+            sfxSource.PlayOneShot(attackClip);
+        }
+
 
         System.Collections.Generic.List<GameObject> blockers = ChooseBlockers(attackerEffect);
 
